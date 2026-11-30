@@ -11,11 +11,36 @@ erDiagram
  DOCUMENT_ITEMS ||--o| STOCK_MOVEMENTS : creates
  WAREHOUSES ||--o{ STOCK_MOVEMENTS : location
  PRODUCTS ||--o{ STOCK_MOVEMENTS : movement_of
- WAREHOUSES { int warehouse_id PK varchar warehouse_code UK }
- PRODUCTS { int product_id PK varchar sku UK }
- WAREHOUSE_DOCUMENTS { int document_id PK int warehouse_id FK enum document_type enum status }
- DOCUMENT_ITEMS { int item_id PK int document_id FK int product_id FK decimal quantity }
- STOCK_MOVEMENTS { bigint movement_id PK int document_id FK int item_id FK,UK int warehouse_id FK int product_id FK enum movement_type decimal quantity }
+
+ WAREHOUSES {
+  int warehouse_id PK
+  varchar warehouse_code UK
+ }
+ PRODUCTS {
+  int product_id PK
+  varchar sku UK
+ }
+ WAREHOUSE_DOCUMENTS {
+  int document_id PK
+  int warehouse_id FK
+  enum document_type
+  enum status
+ }
+ DOCUMENT_ITEMS {
+  int item_id PK
+  int document_id FK
+  int product_id FK
+  decimal quantity
+ }
+ STOCK_MOVEMENTS {
+  bigint movement_id PK
+  int document_id FK
+  int item_id FK, UK
+  int warehouse_id FK
+  int product_id FK
+  enum movement_type
+  decimal quantity
+ }
 ```
 
 ## Загварын шийдвэр
