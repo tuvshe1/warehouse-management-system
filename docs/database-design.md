@@ -141,3 +141,20 @@ MySQL дээр өгөгдлийн сангийн 3 хүснэгтийг үүсг
 
 Шалгасан огноо: 2026-11-16
 MySQL Server: 9.6.0
+
+
+## 7. L09-L10 өргөтгөлийн тэмдэглэл
+
+L09-L10-ийн санал болгосон нэг удаагийн migration:
+docs/examples/l09-l10-warehouse-migration.sql
+
+Migration нь warehouses хүснэгт нэмэх, хуучин warehouse_documents мөрүүдийг WH-MAIN агуулахтай холбох, CONFIRMED төлөвийг POSTED болгон шилжүүлэх, stock_movements журнал үүсгэхээр төлөвлөгдсөн. L08 эх schema-г өөрчлөхгүй.
+
+Анхаарах зүйл: энэ migration нь нэг удаа ажиллуулах зориулалттай. Ажиллуулахын өмнө backup авна. Одоогоор MySQL дээр ажиллуулж баталгаажуулаагүй.
+
+## 8. L11 API ба архитектурын баримт
+
+- docs/api-contract.md — 5 endpoint-ийн method, path, request, response, HTTP status, error code.
+- docs/architecture.md — Browser/UI → Route/Controller → Service → Repository → MySQL урсгал.
+
+Эдгээр нь API гэрээ ба архитектурын загвар; ажиллаж буй backend endpoint гэж ойлгож болохгүй.
