@@ -1,61 +1,76 @@
-
 # L09 — Агуулахын өгөгдлийн загвар (ERD)
 
-## 1. ERD диаграмм
+## 1. Логик ERD
+
+Balances нь warehouse + product хослолоор гардаг тооцоолсон үр дүн; тусдаа давхар эх хүснэгт биш.
 
 ```mermaid
 erDiagram
-    PRODUCTS ||--o{ BALANCES : has
-    WAREHOUSES ||--o{ BALANCES : stores
+ PRODUCTS ||--o{ DOCUMENT_ITEMS : listed_in
+ WAREHOUSES ||--o{ WAREHOUSE_DOCUMENTS : owns
+ WAREHOUSE_DOCUMENTS ||--|{ DOCUMENT_ITEMS : contains
+ WAREHOUSE_DOCUMENTS ||--o{ STOCK_MOVEMENTS : posts
+ DOCUMENT_ITEMS ||--o| STOCK_MOVEMENTS : creates
+ PRODUCTS ||--o{ STOCK_MOVEMENTS : movement_for
+ WAREHOUSES ||--o{ STOCK_MOVEMENTS : location
 
-    PRODUCTS {
-        int product_id PK
-        varchar sku UK
-        varchar product_name
-        varchar unit
-    }
-
-    WAREHOUSES {
-        int warehouse_id PK
-        varchar warehouse_name
-        varchar location
-    }
-
-    BALANCES {
-        int warehouse_id PK, FK
-        int product_id PK, FK
-        int quantity
-    }
+ PRODUCTS {
+  int product_id PK
+  varchar sku UK
+  varchar product_name
+  varchar unit
+ }
+ WAREHOUSES {
+  int warehouse_id PK
+  varchar warehouse_code UK
+  varchar warehouse_name
+  varchar location
+ }
+ WAREHOUSE_DOCUMENTS {
+  int document_id PK
+  int warehouse_id FK
+  enum document_type
+  enum status
+ }
+ DOCUMENT_ITEMS {
+  int item_id PK
+  int document_id FK
+  int product_id FK
+  decimal quantity
+ }
+ STOCK_MOVEMENTS {
+  bigint movement_id PK
+  int warehouse_id FK
+  int product_id FK
+  int item_id FK, UK
+  enum movement_type
+  decimal quantity
+ }
 ```
 
-## 2. Холбоосын тайлбар
+## 2. Balances-ийн утга
 
-- Нэг бараа олон агуулахад байж болно.
-- Нэг агуулах олон төрлийн бараатай байж болно.
-- `BALANCES` хүснэгт нь бараа болон агуулахын холбоог хадгална.
+- Нэг SKU олон warehouse_id дээр өөр өөр үлдэгдэлтэй байж болно.
+- Balance-ийн логик түлхүүр нь (warehouse_id, product_id).
+- Ижил warehouse_id + product_id хослолыг GROUP BY нэг мөр болгон гаргана.
+- IN хөдөлгөөн нэмэгдэж, OUT хөдөлгөөн хасагдана.
 
-## 3. Түлхүүрийн тайлбар
+## 3. Түлхүүрүүд
 
-- `PK`: Primary Key — үндсэн түлхүүр.
-- `FK`: Foreign Key — гадаад түлхүүр.
-- `UK`: Unique Key — давтагдашгүй утга.
+- PK: хүснэгтийн мөрийн үндсэн түлхүүр.
+- UNIQUE: products.sku болон warehouses.warehouse_code давхардахаас хамгаална.
+- FK: баримт, бараа, агуулахын холбоог баталгаажуулна.
+- Composite key: balance тайлангийн warehouse_id + product_id хослол.
 
-`BALANCES` хүснэгтийн `warehouse_id` болон
-`product_id`-ийг хамтад нь Composite Primary Key болгоно.
+## 4. Жишээ
 
-Ингэснээр нэг бараа нэг агуулахад давхар бүртгэгдэхгүй.
-
-## 4. L09 шалгалтын жишээ
-
-| Бараа | Агуулах | Үлдэгдэл |
+| SKU | Агуулах | Үлдэгдэл |
 |---|---|---:|
-| SKU-001 | Төв агуулах | 100 |
-| SKU-001 | Салбар агуулах | 50 |
+| A01 | Төв агуулах | 100 |
+| A01 | Салбар агуулах | 50 |
 
-Ижил SKU хоёр өөр агуулахад байж болохыг харуулж байна.
+Энэ нь ижил SKU хоёр агуулахад өөр үлдэгдэлтэй байж болохыг харуулна.
 
-## 5. Төлөв
+## 5. Хэрэгжилтийн төлөв
 
-Төлөв: ERD загвар боловсруулсан.
-
-Өгөгдлийн сан дээр бодитоор туршиж баталгаажуулах шаардлагатай.
+Логик загвар боловсруулсан. Бодит MySQL migration ажиллуулж шалгах шаардлагатай.
