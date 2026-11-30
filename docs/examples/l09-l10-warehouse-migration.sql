@@ -24,7 +24,9 @@ ALTER TABLE warehouse_documents
  ADD CONSTRAINT fk_document_warehouse FOREIGN KEY (warehouse_id)
  REFERENCES warehouses(warehouse_id) ON DELETE RESTRICT;
 
--- Historical CONFIRMED rows become POSTED without losing their stock effect.
+-- Temporarily allow POSTED before converting historical CONFIRMED rows.
+ALTER TABLE warehouse_documents
+ MODIFY status ENUM('DRAFT','CONFIRMED','POSTED','CANCELLED') NOT NULL DEFAULT 'DRAFT';
 UPDATE warehouse_documents SET status = 'POSTED' WHERE status = 'CONFIRMED';
 ALTER TABLE warehouse_documents
  MODIFY status ENUM('DRAFT','POSTED','CANCELLED') NOT NULL DEFAULT 'DRAFT';
