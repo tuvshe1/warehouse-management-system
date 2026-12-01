@@ -57,7 +57,11 @@ sequenceDiagram
 
 ## L11 хүлээн авах шалгалт
 
-- API гэрээнд 5 endpoint-ийн method, path, request, response, status, error code тодорхой.
-- GET products, POST products, POST documents/{id}/post тусгайлан тодорхойлогдсон.
+- [API гэрээ](api-contract.md)-нд 5 endpoint-ийн method, path, request, response, status, error code тодорхой.
+- GET /api/products болон POST /api/products барааны жагсаалт/үүсгэлтийг тодорхойлсон.
+- GET /api/warehouses/{warehouseId}/balances үлдэгдлийн агуулахын хүрээг тодорхойлсон.
+- POST /api/documents DRAFT толгой ба мөр үүсгэхийг тодорхойлсон.
+- POST /api/documents/{documentId}/post нь transaction дотор батлахыг тодорхойлсон.
 - Browser → route → service → repository → database урсгал зураглагдсан.
-- Бизнес дүрэм service давхаргад байрлана.
+- Бизнес дүрэм service давхаргад, HTTP хөрвүүлэлт route давхаргад байрлана.
+- L11 нь API дизайн; backend endpoint ба runtime test хараахан байхгүй.
