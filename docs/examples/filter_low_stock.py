@@ -1,3 +1,8 @@
+import sys
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 products = [
     {"sku": "A01", "name": "Цаас", "balance": 10},
     {"sku": "A02", "name": "Үзэг", "balance": 3},

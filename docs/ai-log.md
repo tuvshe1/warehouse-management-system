@@ -104,3 +104,36 @@ AI-ийн санал бол баталгаатай үнэн биш, шалгаж
 Үлдэгдэл яг 5 байх үед бараа бага үлдэгдлийн жагсаалтад орохгүй.
 
 Тайлбар: Энэ нь кодын нөхцөлийг шалгасан нэмэлт туршилт бөгөөд дээрх GitHub-тэй холбоотой 3 таамаглалыг няцаасан нотолгоо биш.
+
+
+## 8. L09-L11 загварын зөвлөгөөний шалгалт
+
+### Зорилго
+L09-L11 сургалтын зааврын дагуу агуулахын өгөгдлийн загвар, баримтын төлөв/хөдөлгөөний журнал, API гэрээ ба архитектурыг баримтжуулах.
+
+### Ашигласан эх сурвалж
+- 02_Zohiomj_JavaScript_7honog_5_8.pdf, L09 (х.4), L10 (х.5), L11 (х.6).
+- Repository дахь L08 schema: docs/examples/warehouse-schema.sql.
+- Repository дахь L08 design: docs/database-design.md.
+
+### AI-аас авсан санал
+- L08 хүснэгтүүдийг шууд устгахгүй, migration хэлбэрээр warehouses болон stock_movements нэмэх.
+- Баримтын толгой, мөр, хөдөлгөөний журналын үүргийг салгах.
+- POSTED баримтыг шууд засахгүй, эсрэг хөдөлгөөнтэй буцаалтын баримт ашиглах.
+- Бизнес дүрмийг service давхаргад байрлуулах.
+
+### Repository дээр хийсэн өөрчлөлт
+- L09 data dictionary болон ERD-ийг бодит L08 нэршилтэй уялдуулсан.
+- L09-L10 migration SQL нэмсэн.
+- L10 state rules болон ERD нэмсэн.
+- L11 api-contract болон architecture нэмсэн.
+- README-д L09-L11 файлуудын холбоос нэмсэн.
+
+### Шалгасан үр дүн
+- L09-L10 migration болон balance query: MySQL Server 9.6.0, 2026-11-16, PASS. Тэмдэглэл: docs/database-design.md-ийн 7-р хэсэг.
+- JavaScript жишээ: `node docs/examples/filter-low-stock.js` ажиллуулсан.
+- Python жишээ: `python docs/examples/filter_low_stock.py` ажиллуулсан.
+- L11 API runtime: NOT TESTED — repository-д backend endpoint код байхгүй; зөвхөн API гэрээ/архитектур байна.
+
+### Дүгнэлт
+L09-L10 MySQL migration-ийн PASS үр дүнг database-design.md-д баримтжуулсан. L11-ийн endpoint-үүд гэрээний түвшинд бүрэн тодорхойлогдсон боловч backend хэрэгжүүлэлт болон HTTP runtime тест нь тусдаа ажлын үлдэгдэл.
