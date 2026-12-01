@@ -28,8 +28,17 @@ ALTER TABLE warehouse_documents
 ALTER TABLE warehouse_documents
  MODIFY status ENUM('DRAFT','CONFIRMED','POSTED','CANCELLED') NOT NULL DEFAULT 'DRAFT';
 UPDATE warehouse_documents SET status = 'POSTED' WHERE status = 'CONFIRMED';
+
+-- Convert existing document quantities to whole numbers.
+ALTER TABLE document_items
+ MODIFY quantity INT NOT NULL;
+
 ALTER TABLE warehouse_documents
- MODIFY status ENUM('DRAFT','POSTED','CANCELLED') NOT NULL DEFAULT 'DRAFT';
+ MODIFY status ENUM('DRAFT','POSTED','CANCELLED') NOT NULL DEFAULT 'DRAFT',
+ ADD COLUMN reversal_of_id INT NULL,
+ ADD CONSTRAINT uq_document_reversal UNIQUE (reversal_of_id),
+ ADD CONSTRAINT fk_document_reversal FOREIGN KEY (reversal_of_id)
+  REFERENCES warehouse_documents(document_id) ON DELETE RESTRICT;
 
 CREATE TABLE IF NOT EXISTS stock_movements (
  movement_id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -38,7 +47,7 @@ CREATE TABLE IF NOT EXISTS stock_movements (
  warehouse_id INT NOT NULL,
  product_id INT NOT NULL,
  movement_type ENUM('IN','OUT') NOT NULL,
- quantity DECIMAL(12,2) NOT NULL,
+ quantity INT NOT NULL,
  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  CONSTRAINT uq_movement_document_item UNIQUE (item_id),
  CONSTRAINT chk_movement_quantity_positive CHECK (quantity > 0),

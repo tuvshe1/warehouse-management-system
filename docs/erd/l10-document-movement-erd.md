@@ -25,12 +25,13 @@ erDiagram
   int warehouse_id FK
   enum document_type
   enum status
+  int reversal_of_id FK, UK, nullable
  }
  DOCUMENT_ITEMS {
   int item_id PK
   int document_id FK
   int product_id FK
-  decimal quantity
+  int quantity
  }
  STOCK_MOVEMENTS {
   bigint movement_id PK
@@ -39,7 +40,7 @@ erDiagram
   int warehouse_id FK
   int product_id FK
   enum movement_type
-  decimal quantity
+  int quantity
  }
 ```
 
@@ -54,3 +55,9 @@ erDiagram
 ## L08-тай нийцүүлэх нь
 
 Сургалтын Documents / document_lines ойлголт нь одоогийн L08 хүснэгтийн warehouse_documents / document_items-тэй дүйцнэ. Одоо байгаа L08 хүснэгтүүдийг нэр сольж устгахгүй.
+
+## Тоо хэмжээ ба буцаалтын дүрэм
+
+- `document_items.quantity` болон `stock_movements.quantity` нь бүхэл тоон `INT`; бутархай ширхэг зөвшөөрөхгүй. Backend нь бичих/INT болгон хөрвүүлэхээс өмнө оролтыг бүхэл тоо эсэхийг шалгаж татгалзана. `INT` төрөл дангаараа энэ шалгалтыг батлахгүй.
+- Буцаалтын баримт `warehouse_documents.reversal_of_id`-оор эх баримттай холбогдоно. NULL зөвшөөрнө; UNIQUE тул нэг эх баримтыг нэг л удаа буцаана. FK нь эх баримтыг буцаалтын мөр байхад устгахыг хориглоно.
+- Буцаах хэмжээ нь эх баримтын орлогоос зарлагыг хассаны дараах үлдэгдлээс хэтрэхгүй. Жишээ нь 5 орлого, 4 зарлага бол дээд хэмжээ 1. Энэ дүрмийг backend/service баталгаажуулна.

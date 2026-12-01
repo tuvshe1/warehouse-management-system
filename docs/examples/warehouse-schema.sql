@@ -21,7 +21,11 @@ CREATE TABLE IF NOT EXISTS warehouse_documents (
     document_type ENUM('IN', 'OUT') NOT NULL,
     document_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     status ENUM('DRAFT', 'CONFIRMED') NOT NULL DEFAULT 'DRAFT',
-    note VARCHAR(255)
+    note VARCHAR(255),
+    reversal_of_id INT NULL,
+    CONSTRAINT uq_document_reversal UNIQUE (reversal_of_id),
+    CONSTRAINT fk_document_reversal FOREIGN KEY (reversal_of_id)
+        REFERENCES warehouse_documents(document_id) ON DELETE RESTRICT
 );
 
 -- 3. Баримтын барааны мөр
@@ -29,7 +33,7 @@ CREATE TABLE IF NOT EXISTS document_items (
     item_id INT AUTO_INCREMENT PRIMARY KEY,
     document_id INT NOT NULL,
     product_id INT NOT NULL,
-    quantity DECIMAL(12,2) NOT NULL,
+    quantity INT NOT NULL,
 
     CONSTRAINT fk_item_document
         FOREIGN KEY (document_id)
