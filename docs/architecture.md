@@ -64,6 +64,7 @@ sequenceDiagram
 - POST /api/documents/{documentId}/post нь transaction дотор батлахыг тодорхойлсон.
 - Browser → route → service → repository → database урсгал зураглагдсан.
 - Бизнес дүрэм service давхаргад, HTTP хөрвүүлэлт route давхаргад байрлана.
-- L11 нь API дизайн; backend endpoint ба runtime test хараахан байхгүй.
+- HTTP route хэрэгжилт `src/server.js`, бизнес дүрэм `src/services.js`, параметртэй MySQL query ба transaction `src/mysql-repository.js`-д байрлана.
+- `npm test` HTTP/API шалгалтыг MySQL-гүй, тусгаарласан repository-оор ажиллуулна; бодит DB migration/integration шалгалт нь тусдаа.
 
-- OUT баримтын зэрэг баталгаажуулалт үлдэгдлийг давхар хасахаас сэргийлнэ: Service нь баримтын мөрүүдийг авч, хамрагдсан products мөрүүдийг product_id өсөх дарааллаар SELECT ... FOR UPDATE-аар түгжсэний дараа агуулахын үлдэгдлийг уншиж шалгана. Ижил бараа оролцсон батлалтууд ингэснээр дараалж ажиллана; тогтмол түгжээний дараалал deadlock эрсдэлийг бууруулна.
+- OUT баримтын зэрэг баталгаажуулалт үлдэгдлийг давхар хасахаас сэргийлнэ: Repository нь эхлээд баримтын мөрүүдийг, дараа нь хамрагдсан `products` мөрүүдийг `product_id` өсөх дарааллаар `SELECT ... FOR UPDATE`-аар түгжинэ. Үүний дараа агуулахын үлдэгдлийг уншиж шалгана. Ижил бараа оролцсон батлалтууд дараалж ажиллана.

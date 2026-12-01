@@ -50,4 +50,14 @@ L09-L10 migration: docs/examples/l09-l10-warehouse-migration.sql. Энэ нь о
 
 ## Төлөв
 
-L01-L11-ийн баримт бичиг болон SQL migration загвар repository-д байна. L09-L10 migration MySQL 9.6.0 дээр шалгагдсан; L11 API нь гэрээ/архитектурын загвар бөгөөд backend endpoint болгон хэрэгжээгүй тул runtime тестгүй. Энэ repository сургалтын зориулалттай; шалгалтын төлөвийг нотолгоотой нь хамт шинэчилнэ.
+L11 API нь `src/` дотор Node.js backend хэлбэрээр хэрэгжсэн. Гэрээ ба давхаргын тайлбарыг `docs/api-contract.md` болон `docs/architecture.md`-ээс үзнэ.
+
+## L11 API ажиллуулах
+
+1. MySQL-д эхлээд `docs/examples/warehouse-schema.sql`, дараа нь `docs/examples/l09-l10-warehouse-migration.sql`-ийг ажиллуулна.
+2. Node.js 20+ болон MySQL 8+ шаардлагатай. Repository-ийн үндсэн хавтсанд `npm install` ажиллуулна.
+3. Өгөгдлийн сангийн тохиргоог `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` орчны хувьсагчаар өгнө. Анхдагч утгууд: `127.0.0.1:3306`, `root`, хоосон нууц үг, `warehouse_db`.
+4. `npm start` командаар API-г `http://localhost:3000` дээр асаана. `PORT` орчны хувьсагчаар портыг өөрчилж болно.
+5. `npm test` командаар route/API шалгалтыг ажиллуулна. Тестүүд нь тусгаарласан fake repository ашигладаг; MySQL migration-ийг шалгахын тулд MySQL орчинд тусад нь ажиллуулна.
+
+API нь бүтээгдэхүүн жагсаах/үүсгэх, агуулахын үлдэгдэл харах, DRAFT баримт үүсгэх, баримтыг гүйлгээнд бүртгэх 5 endpoint-тэй. Баримт батлах үед өөрчлөлтүүд transaction-д хийгдэнэ; OUT баримтын ижил бараанд зэрэг баталгаа хийхээс өмнө бүтээгдэхүүний мөрийг тогтмол дарааллаар түгжинэ.
