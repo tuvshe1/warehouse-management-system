@@ -1,59 +1,103 @@
 # L11 — API гэрээ
 
+Энэ файл нь сургалтын API-ийн гэрээ юм. Repository-д ажилладаг backend endpoint байхгүй.
+
 ## Ерөнхий дүрэм
 
-- Суурь зам: /api; JSON UTF-8 ашиглана.
-- Бизнес дүрэм route-д биш service давхаргад байна.
-- Алдааны бүтэц: { "error": { "code": "ERROR_CODE", "message": "Тайлбар" } }.
+- Суурь зам `/api`; request ба response нь UTF-8 JSON.
+- Амжилтын response `{ "data": ... }` хэлбэртэй.
+- Алдааны response `{ "error": { "code": "ERROR_CODE", "message": "Тайлбар" } }` хэлбэртэй.
+- `product_id`, `warehouse_id`, `document_id` нь эерэг бүхэл тоо; `quantity` нь 0-ээс их аравтын тоо.
+- Request-ийн заагаагүй талбар татгалзана. `Content-Type: application/json` шаардана.
+- Route нь HTTP оролтыг шалгаж, service рүү дамжуулна. Бизнес дүрмийг service хэрэгжүүлнэ.
 
-## 1. GET /api/products
+## Endpoint-үүд
 
-Барааны жагсаалт авна. Амжилт: 200 OK.
+### 1. `GET /api/products`
+
+Бүх барааг SKU-аар өсөхөөр буцаана. Амжилт `200 OK`; хоосон жагсаалтад `data` нь `[]` байна.
+
 ```json
 { "data": [{ "product_id": 1, "sku": "A01", "product_name": "Цаас", "unit": "боодол" }] }
 ```
-Хоосон бол data: [].
 
-## 2. POST /api/products
+### 2. `POST /api/products`
 
 Request:
+
 ```json
 { "sku": "A06", "product_name": "Харандаа", "unit": "ширхэг" }
 ```
-Амжилт: 201 Created, үүссэн барааны объект. Давхардсан SKU: 409 Conflict / DUPLICATE_SKU. Талбар дутуу эсвэл төрөл буруу: 422 Unprocessable Content / VALIDATION_ERROR.
 
-## 3. GET /api/warehouses/:warehouseId/balances
+Амжилт `201 Created`:
 
-Агуулахын үлдэгдэл авна. Амжилт: 200 OK.
 ```json
-{ "data": [{ "warehouse_id": 1, "product_id": 1, "sku": "A01", "balance": 10 }] }
+{ "data": { "product_id": 6, "sku": "A06", "product_name": "Харандаа", "unit": "ширхэг" } }
 ```
-Агуулах олдохгүй: 404 / WAREHOUSE_NOT_FOUND.
 
-## 4. POST /api/documents
+Давхардсан SKU `409 DUPLICATE_SKU`; хоосон/буруу төрөлтэй талбар `422 VALIDATION_ERROR`.
 
-Ноорог IN/OUT баримт үүсгэнэ. Request:
+### 3. `GET /api/warehouses/{warehouseId}/balances`
+
+Нэг агуулахын үлдэгдлийг SKU-аар өсөхөөр буцаана. `warehouseId` нь эерэг бүхэл тоон ID.
+
+Амжилт `200 OK`:
+
 ```json
-{ "warehouse_id": 1, "document_type": "IN", "items": [{ "product_id": 1, "quantity": 10 }] }
+{ "data": [{ "warehouse_id": 1, "product_id": 1, "sku": "A01", "balance": 10.00 }] }
 ```
-Амжилт: 201 Created; status DRAFT. Агуулах/бараа байхгүй: 404. Формат буруу эсвэл quantity эерэг биш: 422. Нэг бараа давхар мөрөөр ирвэл: 409 / DUPLICATE_DOCUMENT_PRODUCT.
 
-## 5. POST /api/documents/:id/post
+Агуулах олдохгүй бол `404 WAREHOUSE_NOT_FOUND`; ID буруу форматтай бол `422 VALIDATION_ERROR`. Balance нь тухайн warehouse/product хослолын POSTED хөдөлгөөний IN нийлбэрээс OUT нийлбэрийг хассан утга.
 
-Ноорог баримтыг баталж, журналд бичнэ. Амжилт: 200 OK.
+### 4. `POST /api/documents`
+
+IN эсвэл OUT төрлийн DRAFT баримт толгой ба мөрүүдийн хамт үүсгэнэ.
+
+Request:
+
+```json
+{ "warehouse_id": 1, "document_type": "IN", "items": [{ "product_id": 1, "quantity": 10.00 }] }
+```
+
+Амжилт `201 Created`:
+
+```json
+{ "data": { "document_id": 12, "warehouse_id": 1, "document_type": "IN", "status": "DRAFT", "items": [{ "product_id": 1, "quantity": 10.00 }] } }
+```
+
+Агуулах эсвэл бараа олдохгүй бол `404 WAREHOUSE_NOT_FOUND` эсвэл `404 PRODUCT_NOT_FOUND`. Талбар дутуу, хоосон мөрийн жагсаалт, буруу төрөл/ID, эерэг биш quantity бол `422 VALIDATION_ERROR`. Нэг барааг олон мөрөөр давтвал `409 DUPLICATE_DOCUMENT_PRODUCT`.
+
+### 5. `POST /api/documents/{documentId}/post`
+
+DRAFT баримтыг шалгаж, бүх мөрийн хөдөлгөөнийг үүсгэн, төлөвийг POSTED болгоно. Эдгээр өөрчлөлт нэг transaction-д хийгдэх бөгөөд аль нэг нь алдахад бүхэлдээ rollback хийнэ.
+
+Амжилт `200 OK`:
+
 ```json
 { "data": { "document_id": 12, "status": "POSTED", "movement_count": 1 } }
 ```
-Баримт байхгүй: 404. Ноорог биш төлөв/давхар батлалт: 409 / INVALID_DOCUMENT_STATE. Үлдэгдэл хүрэлцэхгүй: 409 / INSUFFICIENT_STOCK. ID формат буруу: 422.
 
-## HTTP status-ийн ялгаа
+Баримт олдохгүй бол `404 DOCUMENT_NOT_FOUND`. DRAFT биш эсвэл аль хэдийн POSTED бол `409 INVALID_DOCUMENT_STATE`. OUT баримтын үлдэгдэл хүрэхгүй бол `409 INSUFFICIENT_STOCK`. ID формат буруу бол `422 VALIDATION_ERROR`.
 
-| Status | Нөхцөл |
+## HTTP status ба алдааны код
+
+| HTTP | Хэрэглээ |
 |---|---|
-| 200 | Амжилттай унших эсвэл батлах |
-| 201 | Нөөц үүссэн |
-| 404 | Resource олдоогүй |
-| 409 | Бизнес дүрэм/төлөвийн зөрчил |
-| 422 | Request бүтэц эсвэл утга буруу |
+| 200 | Амжилттай унших эсвэл баримт батлах |
+| 201 | Нөөц үүсгэх |
+| 404 | Заасан resource олдоогүй |
+| 409 | UNIQUE зөрчил эсвэл бизнес/төлөвийн зөрчил |
+| 422 | Request-ийн бүтэц эсвэл утга буруу |
+| 500 | Тодорхойлоогүй серверийн алдаа; дотоод мэдээллийг ил гаргахгүй |
 
-Бизнес алдааг 200 response дотор нуухгүй; серверийн дотоод алдаа 5xx байна.
+Алдааны жишээ:
+
+```json
+{ "error": { "code": "INSUFFICIENT_STOCK", "message": "Агуулахын үлдэгдэл хүрэлцэхгүй." } }
+```
+
+Бизнес алдааг `200` response дотор буцаахгүй. Дотоод SQL/stack trace-г client-д харуулахгүй.
+
+## Scope ба баталгаажуулалт
+
+Эдгээр 5 endpoint-ийн гэрээ тодорхойлогдсон; backend код энд хэрэгжээгүй. Иймээс HTTP runtime test одоогоор хийгдээгүй.
