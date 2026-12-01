@@ -130,10 +130,10 @@ L09-L11 сургалтын зааврын дагуу агуулахын өгөг
 - README-д L09-L11 файлуудын холбоос нэмсэн.
 
 ### Шалгасан үр дүн
-- GitHub branch дээр файл үүссэн/шинэчлэгдсэнийг API-аар шалгасан.
-- SQL migration-ийг MySQL сервер дээр ажиллуулаагүй.
-- API endpoint ажиллуулж туршаагүй.
-- Иймээс SQL болон API runtime шалгалтын төлөв: NOT TESTED; PASS гэж тэмдэглээгүй.
+- L09-L10 migration болон balance query: MySQL Server 9.6.0, 2026-11-16, PASS. Тэмдэглэл: docs/database-design.md-ийн 7-р хэсэг.
+- JavaScript жишээ: `node docs/examples/filter-low-stock.js` ажиллуулсан.
+- Python жишээ: `python docs/examples/filter_low_stock.py` ажиллуулсан.
+- L11 API runtime: NOT TESTED — repository-д backend endpoint код байхгүй; зөвхөн API гэрээ/архитектур байна.
 
 ### Дүгнэлт
-AI-ийн загварын саналыг баримт бичиг болон GitHub файлын түвшинд шалгасан. MySQL болон API-ийн бодит ажиллагааг тусад нь туршиж баталгаажуулах шаардлагатай.
+L09-L10 MySQL migration-ийн PASS үр дүнг database-design.md-д баримтжуулсан. L11-ийн endpoint-үүд гэрээний түвшинд бүрэн тодорхойлогдсон боловч backend хэрэгжүүлэлт болон HTTP runtime тест нь тусдаа ажлын үлдэгдэл.
