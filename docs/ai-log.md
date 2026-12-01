@@ -133,7 +133,29 @@ L09-L11 сургалтын зааврын дагуу агуулахын өгөг
 - L09-L10 migration болон balance query: MySQL Server 9.6.0, 2026-11-16, PASS. Тэмдэглэл: docs/database-design.md-ийн 7-р хэсэг.
 - JavaScript жишээ: `node docs/examples/filter-low-stock.js` ажиллуулсан.
 - Python жишээ: `python docs/examples/filter_low_stock.py` ажиллуулсан.
-- L11 API runtime: NOT TESTED — repository-д backend endpoint код байхгүй; зөвхөн API гэрээ/архитектур байна.
+- Тухайн үеийн L11 API runtime: NOT TESTED гэж тэмдэглэсэн. Энэ нь өмнөх төлөвийн тэмдэглэл бөгөөд одоогийн салбарын төлөвийг илэрхийлэхгүй.
 
 ### Дүгнэлт
-L09-L10 MySQL migration-ийн PASS үр дүнг database-design.md-д баримтжуулсан. L11-ийн endpoint-үүд гэрээний түвшинд бүрэн тодорхойлогдсон боловч backend хэрэгжүүлэлт болон HTTP runtime тест нь тусдаа ажлын үлдэгдэл.
+L09-L10 MySQL migration-ийн PASS үр дүнг database-design.md-д баримтжуулсан. L11-ийн endpoint-үүд тухайн үеийн тэмдэглэлд гэрээний түвшинд байсан гэж бичигдсэн.
+
+## 9. L06 баримтын одоогийн байдлын шалгалт
+
+Шалгасан огноо: 2026-12-01
+
+Шалгасан салбар: `feature/l09-l11-data-api-design`
+
+### Илэрсэн зөрүү
+
+§8-д backend endpoint код байхгүй, API runtime тест хийгдээгүй гэж одоогийн төлөв мэт бичсэн байв. Харин шалгасан салбарт `src/` дотор backend код, `package.json` дотор `test` script байгааг илрүүлэв. Иймээс өмнөх өгүүлбэрийг түүхэн тэмдэглэл гэж ялгаж, одоогийн кодын талаар тест ажиллуулаагүй байхад PASS/FAIL гэж дүгнэхгүй.
+
+### Нотолгоо ба шалгалт
+
+- Салбар: `feature/l09-l11-data-api-design`.
+- Салбарын HEAD: `346b270` (`fix: address L10 quantity and reversal requirements`).
+- API хэрэгжүүлсэн commit салбарын түүхэнд байна: `bf5acf2` (`Implement L11 warehouse API endpoints`).
+- `npm test` ажиллуулав: 6 тест PASS, 0 FAIL (2026-12-01). Тестүүд fake repository ашигладаг тул MySQL integration шалгалт биш.
+- `docs/database-design.md` §8-д мөн backend байхгүй гэсэн хуучин өгүүлбэр үлдсэн байна; энэ L06 ажлын хүрээнд өөрчлөлт оруулаагүй.
+
+### Дүгнэлт
+
+Энэ шалгалт L06-ийн хуучирсан төлөвийн өгүүлбэрийг илрүүлж залруулсан баримт бичгийн шалгалт юм. Салбарын API тестүүд бодитоор ажиллаж 6/6 PASS болсон. Тестүүд fake repository ашигладаг тул энэ үр дүн MySQL-тэй integration ажиллагааг батлахгүй.
