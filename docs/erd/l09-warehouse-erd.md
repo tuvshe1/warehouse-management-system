@@ -73,4 +73,4 @@ erDiagram
 
 ## 5. Хэрэгжилтийн төлөв
 
-Логик загвар боловсруулсан. Бодит MySQL migration ажиллуулж шалгах шаардлагатай.
+L09-L10 migration болон balance query MySQL Server 9.6.0 дээр 2026-11-16-нд PASS болсон. Туршилтын хураангуй: [database-design.md](../database-design.md)-ийн 7-р хэсэг.
