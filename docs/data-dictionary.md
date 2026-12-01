@@ -51,4 +51,4 @@ Balances нь тусдаа эх өгөгдөл болгон давхар хад�
 
 ## L09 шалгалтын төлөв
 
-Загварын баримт бичиг бэлэн. SQL migration болон MySQL дээрх бодит шалгалт хийгдээгүй тул PASS гэж тэмдэглээгүй.
+L09-L10 migration-ийг MySQL Server 9.6.0 дээр 2026-11-16-нд ажиллуулж шалгасан: `warehouses` болон `stock_movements` бүтэц үүсэж, агуулах + бараагаар balance query-г гаргасан. Үр дүн: PASS. Хураангуйг [database-design.md](database-design.md)-ийн 7-р хэсгээс үзнэ.
