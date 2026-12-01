@@ -46,8 +46,8 @@
 
 L08 эх schema: docs/examples/warehouse-schema.sql
 
-L09-L10 migration: docs/examples/l09-l10-warehouse-migration.sql. Энэ нь одоо байгаа L08 database-д зориулсан нэг удаагийн migration; эхлээд backup авч, MySQL дээр турших шаардлагатай.
+L09-L10 migration: docs/examples/l09-l10-warehouse-migration.sql. Энэ нь одоо байгаа L08 database-д зориулсан нэг удаагийн migration; production-д ажиллуулахын өмнө backup авна. MySQL 9.6.0 дээрх 2026-11-16 PASS тэмдэглэлийг [docs/database-design.md](docs/database-design.md)-ээс үзнэ.
 
 ## Төлөв
 
-L01-L11-ийн баримт бичиг болон SQL migration загвар repository-д байна. Migration болон API endpoint-үүдийг бодитоор ажиллуулж шалгаагүй хэсгийг PASS гэж тэмдэглэхгүй. Энэ repository сургалтын зориулалттай; локал шалгалтын үр дүнгээр төлөв шинэчилнэ.
+L01-L11-ийн баримт бичиг болон SQL migration загвар repository-д байна. L09-L10 migration MySQL 9.6.0 дээр шалгагдсан; L11 API нь гэрээ/архитектурын загвар бөгөөд backend endpoint болгон хэрэгжээгүй тул runtime тестгүй. Энэ repository сургалтын зориулалттай; шалгалтын төлөвийг нотолгоотой нь хамт шинэчилнэ.
