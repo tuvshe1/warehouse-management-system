@@ -108,3 +108,34 @@ test('unknown routes and invalid JSON return safe errors', async () => {
   assert.equal(invalid.status, 400);
   assert.equal(invalid.body.error.code, 'INVALID_JSON');
 });
+
+test('JSON endpoints reject missing or unsupported content types', async () => {
+  const repository = makeRepository();
+  const missing = await request(repository, '/api/products', { method: 'POST', body: '{}' });
+  assert.equal(missing.status, 422);
+  assert.equal(missing.body.error.code, 'UNSUPPORTED_MEDIA_TYPE');
+
+  const unsupported = await request(repository, '/api/products', {
+    method: 'POST',
+    headers: { 'content-type': 'text/plain' },
+    body: '{}',
+  });
+  assert.equal(unsupported.status, 422);
+  assert.equal(unsupported.body.error.code, 'UNSUPPORTED_MEDIA_TYPE');
+});
+
+test('document creation rejects extra fields and non-positive or over-precision quantities', async () => {
+  const repository = makeRepository();
+  const valid = { warehouse_id: 1, document_type: 'IN', items: [{ product_id: 1, quantity: 1 }] };
+
+  for (const payload of [
+    { ...valid, unexpected: true },
+    { ...valid, items: [{ product_id: 1, quantity: 0 }] },
+    { ...valid, items: [{ product_id: 1, quantity: -1 }] },
+    { ...valid, items: [{ product_id: 1, quantity: 1.001 }] },
+  ]) {
+    const result = await request(repository, '/api/documents', post(payload));
+    assert.equal(result.status, 422);
+    assert.equal(result.body.error.code, 'VALIDATION_ERROR');
+  }
+});
