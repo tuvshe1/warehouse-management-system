@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createHandler } = require('./server');
+const { createHandler, createServer } = require('./server');
 
 function makeRepository() {
   const products = [{ product_id: 1, sku: 'A01', product_name: 'Paper', unit: 'box' }];
@@ -54,23 +54,23 @@ const post = (body) => ({ method: 'POST', headers: { 'content-type': 'applicatio
 
 test('GET products and POST product return documented success responses', async () => {
   const repository = makeRepository();
-    assert.deepEqual(await request(repository, '/api/products'), {
-      status: 200,
-      body: { data: [{ product_id: 1, sku: 'A01', product_name: 'Paper', unit: 'box' }] },
-    });
-    const created = await request(repository, '/api/products', post({ sku: 'A02', product_name: 'Pen', unit: 'each' }));
-    assert.equal(created.status, 201);
-    assert.equal(created.body.data.sku, 'A02');
+  assert.deepEqual(await request(repository, '/api/products'), {
+    status: 200,
+    body: { data: [{ product_id: 1, sku: 'A01', product_name: 'Paper', unit: 'box' }] },
+  });
+  const created = await request(repository, '/api/products', post({ sku: 'A02', product_name: 'Pen', unit: 'each' }));
+  assert.equal(created.status, 201);
+  assert.equal(created.body.data.sku, 'A02');
 });
 
 test('duplicate SKU and malformed input use the documented error envelope', async () => {
   const repository = makeRepository();
-    const duplicate = await request(repository, '/api/products', post({ sku: 'A01', product_name: 'Paper', unit: 'box' }));
-    assert.equal(duplicate.status, 409);
-    assert.equal(duplicate.body.error.code, 'DUPLICATE_SKU');
-    const invalid = await request(repository, '/api/products', post({ sku: '', product_name: 'Pen', unit: 'each' }));
-    assert.equal(invalid.status, 422);
-    assert.equal(invalid.body.error.code, 'VALIDATION_ERROR');
+  const duplicate = await request(repository, '/api/products', post({ sku: 'A01', product_name: 'Paper', unit: 'box' }));
+  assert.equal(duplicate.status, 409);
+  assert.equal(duplicate.body.error.code, 'DUPLICATE_SKU');
+  const invalid = await request(repository, '/api/products', post({ sku: '', product_name: 'Pen', unit: 'each' }));
+  assert.equal(invalid.status, 422);
+  assert.equal(invalid.body.error.code, 'VALIDATION_ERROR');
 });
 
 test('warehouse balance route validates IDs and reports missing warehouses', async () => {
@@ -82,23 +82,23 @@ test('warehouse balance route validates IDs and reports missing warehouses', asy
 
 test('document creation validates products and duplicate product lines', async () => {
   const repository = makeRepository();
-    const payload = { warehouse_id: 1, document_type: 'IN', items: [{ product_id: 1, quantity: 4 }] };
-    assert.equal((await request(repository, '/api/documents', post(payload))).status, 201);
-    const duplicate = { ...payload, items: [{ product_id: 1, quantity: 1 }, { product_id: 1, quantity: 2 }] };
-    assert.equal((await request(repository, '/api/documents', post(duplicate))).body.error.code, 'DUPLICATE_DOCUMENT_PRODUCT');
-    const missing = { ...payload, items: [{ product_id: 9, quantity: 1 }] };
-    assert.equal((await request(repository, '/api/documents', post(missing))).body.error.code, 'PRODUCT_NOT_FOUND');
+  const payload = { warehouse_id: 1, document_type: 'IN', items: [{ product_id: 1, quantity: 4 }] };
+  assert.equal((await request(repository, '/api/documents', post(payload))).status, 201);
+  const duplicate = { ...payload, items: [{ product_id: 1, quantity: 1 }, { product_id: 1, quantity: 2 }] };
+  assert.equal((await request(repository, '/api/documents', post(duplicate))).body.error.code, 'DUPLICATE_DOCUMENT_PRODUCT');
+  const missing = { ...payload, items: [{ product_id: 9, quantity: 1 }] };
+  assert.equal((await request(repository, '/api/documents', post(missing))).body.error.code, 'PRODUCT_NOT_FOUND');
 });
 
 test('posting returns transactional business errors and success response', async () => {
   const repository = makeRepository();
-    assert.equal((await request(repository, '/api/documents/88/post', post({}))).body.error.code, 'DOCUMENT_NOT_FOUND');
-    const outDocument = await request(repository, '/api/documents', post({ warehouse_id: 1, document_type: 'OUT', items: [{ product_id: 1, quantity: 1 }] }));
-    assert.equal((await request(repository, `/api/documents/${outDocument.body.data.document_id}/post`, post({}))).body.error.code, 'INSUFFICIENT_STOCK');
-    const inDocument = await request(repository, '/api/documents', post({ warehouse_id: 1, document_type: 'IN', items: [{ product_id: 1, quantity: 1 }] }));
-    const posted = await request(repository, `/api/documents/${inDocument.body.data.document_id}/post`, post({}));
-    assert.equal(posted.status, 200);
-    assert.deepEqual(posted.body.data, { document_id: inDocument.body.data.document_id, status: 'POSTED', movement_count: 1 });
+  assert.equal((await request(repository, '/api/documents/88/post', post({}))).body.error.code, 'DOCUMENT_NOT_FOUND');
+  const outDocument = await request(repository, '/api/documents', post({ warehouse_id: 1, document_type: 'OUT', items: [{ product_id: 1, quantity: 1 }] }));
+  assert.equal((await request(repository, `/api/documents/${outDocument.body.data.document_id}/post`, post({}))).body.error.code, 'INSUFFICIENT_STOCK');
+  const inDocument = await request(repository, '/api/documents', post({ warehouse_id: 1, document_type: 'IN', items: [{ product_id: 1, quantity: 1 }] }));
+  const posted = await request(repository, `/api/documents/${inDocument.body.data.document_id}/post`, post({}));
+  assert.equal(posted.status, 200);
+  assert.deepEqual(posted.body.data, { document_id: inDocument.body.data.document_id, status: 'POSTED', movement_count: 1 });
 });
 
 test('unknown routes and invalid JSON return safe errors', async () => {
@@ -137,5 +137,30 @@ test('document creation rejects extra fields and non-positive or over-precision 
     const result = await request(repository, '/api/documents', post(payload));
     assert.equal(result.status, 422);
     assert.equal(result.body.error.code, 'VALIDATION_ERROR');
+  }
+});
+
+test('frontend static routes serve HTML, CSS, and JavaScript with correct content types', async () => {
+  const server = createServer(makeRepository(), { error() {} });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+
+  try {
+    const cases = [
+      { path: '/', type: 'text/html; charset=utf-8', includes: '<html lang="mn">' },
+      { path: '/style.css', type: 'text/css; charset=utf-8', includes: ':focus-visible' },
+      { path: '/app.js', type: 'text/javascript; charset=utf-8', includes: 'function renderProducts()' },
+    ];
+
+    for (const item of cases) {
+      const response = await fetch(`http://127.0.0.1:${port}${item.path}`);
+      assert.equal(response.status, 200, item.path);
+      assert.equal(response.headers.get('content-type'), item.type, item.path);
+      assert.ok((await response.text()).includes(item.includes), item.path);
+    }
+  } finally {
+    await new Promise((resolve, reject) => {
+      server.close((error) => error ? reject(error) : resolve());
+    });
   }
 });
