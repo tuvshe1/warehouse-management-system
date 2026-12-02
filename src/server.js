@@ -3,7 +3,6 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { ApiError } = require('./errors');
 const { createServices } = require('./services');
-const { clear } = require('node:console');
 
 const MESSAGES = {
   VALIDATION_ERROR: 'Request validation failed.',
@@ -17,23 +16,13 @@ function createServer(repository, logger = console) {
 
 function createHandler(repository, logger = console) {
   const services = createServices(repository);
+  const publicDir = path.join(__dirname, '..', 'public');
 
-const publicDir = path.join(__dirname, '..', 'public');
-
-const staticFiles = {
-  '/': {
-    file: 'index.html',
-    type: 'text/html; charset=utf-8'
-  },
-  '/style.css': {
-    file: 'style.css',
-    type: 'text/css; charset=utf-8'
-  },
-  '/app.js': {
-    file: 'app.js',
-    type: 'text/javascript; charset=utf-8'
-  }
-};
+  const staticFiles = {
+    '/': { file: 'index.html', type: 'text/html; charset=utf-8' },
+    '/style.css': { file: 'style.css', type: 'text/css; charset=utf-8' },
+    '/app.js': { file: 'app.js', type: 'text/javascript; charset=utf-8' },
+  };
 
   return async (request, response) => {
     response.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -44,21 +33,14 @@ const staticFiles = {
 
     try {
       const url = new URL(request.url, 'http://localhost');
+      const staticFile = staticFiles[url.pathname];
 
-const staticFile = staticFiles[url.pathname];
-
-if (request.method === 'GET' && staticFile) {
-  const content = await fs.readFile(
-    path.join(publicDir, staticFile.file)
-  );
-
-  response.writeHead(200, {
-    'Content-Type': staticFile.type
-  });
-
-  response.end(content);
-  return;
-}
+      if (request.method === 'GET' && staticFile) {
+        const content = await fs.readFile(path.join(publicDir, staticFile.file));
+        response.writeHead(200, { 'Content-Type': staticFile.type });
+        response.end(content);
+        return;
+      }
 
       if (request.method === 'GET' && url.pathname === '/api/products') {
         return send(200, { data: await services.listProducts() });
