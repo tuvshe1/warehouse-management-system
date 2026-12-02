@@ -1,0 +1,155 @@
+
+const form = document.getElementById('product-form');
+const skuInput = document.getElementById('sku');
+const nameInput = document.getElementById('product_name');
+const unitInput = document.getElementById('unit');
+
+const skuError = document.getElementById('sku-error');
+const nameError = document.getElementById('product-name-error');
+const unitError = document.getElementById('unit-error');
+const formMessage = document.getElementById('form-message');
+
+const productsList = document.getElementById('products-list');
+const emptyState = document.getElementById('empty-state');
+const productsTable = document.getElementById('products-table');
+
+// Өгөгдөл хадгалах хэсэг
+let products = [];
+
+// 1. Өгөгдөл боловсруулах функц
+function validateProduct(product) {
+  const errors = {};
+
+  if (!product.sku.trim()) {
+    errors.sku = 'Барааны код оруулна уу.';
+  }
+
+  if (!product.product_name.trim()) {
+    errors.product_name = 'Барааны нэр оруулна уу.';
+  }
+
+  if (!product.unit.trim()) {
+    errors.unit = 'Хэмжих нэгж оруулна уу.';
+  }
+
+  return errors;
+}
+
+// 2. DOM дээр алдааг харуулах функц
+function showErrors(errors) {
+  skuError.textContent = errors.sku || '';
+  nameError.textContent = errors.product_name || '';
+  unitError.textContent = errors.unit || '';
+}
+
+// 3. DOM шинэчлэх функц
+function renderProducts() {
+  productsList.replaceChildren();
+
+  emptyState.hidden = products.length > 0;
+  productsTable.hidden = products.length === 0;
+
+  products.forEach((product, index) => {
+    const row = document.createElement('tr');
+
+    const numberCell = document.createElement('td');
+    const skuCell = document.createElement('td');
+    const nameCell = document.createElement('td');
+    const unitCell = document.createElement('td');
+
+    numberCell.textContent = index + 1;
+    skuCell.textContent = product.sku;
+    nameCell.textContent = product.product_name;
+    unitCell.textContent = product.unit;
+
+    row.append(numberCell, skuCell, nameCell, unitCell);
+    productsList.appendChild(row);
+  });
+}
+
+// 4. API-аас барааны жагсаалт авах
+async function loadProducts() {
+  formMessage.textContent = 'Барааны мэдээлэл ачаалж байна...';
+
+  try {
+    const response = await fetch('/api/products');
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error?.message || 'Мэдээлэл авахад алдаа гарлаа.');
+    }
+
+    products = result.data;
+    renderProducts();
+    formMessage.textContent = '';
+  } catch (error) {
+    formMessage.textContent = error.message;
+  }
+}
+
+// 5. Шинэ бараа бүртгэх
+async function createProduct(product) {
+  const response = await fetch('/api/products', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(product)
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error?.message || 'Бараа бүртгэхэд алдаа гарлаа.');
+  }
+
+  return result.data;
+}
+
+// 6. Form submit event
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  const product = {
+    sku: skuInput.value.trim(),
+    product_name: nameInput.value.trim(),
+    unit: unitInput.value.trim()
+  };
+
+  const errors = validateProduct(product);
+  showErrors(errors);
+
+  if (Object.keys(errors).length > 0) {
+    formMessage.textContent = 'Алдаатай талбараа шалгана уу.';
+
+    if (errors.sku) {
+      skuInput.focus();
+    } else if (errors.product_name) {
+      nameInput.focus();
+    } else {
+      unitInput.focus();
+    }
+
+    return;
+  }
+
+  try {
+    formMessage.textContent = 'Бараа бүртгэж байна...';
+
+    const newProduct = await createProduct(product);
+
+    products.push(newProduct);
+    renderProducts();
+
+    form.reset();
+    showErrors({});
+    formMessage.textContent = 'Бараа амжилттай бүртгэгдлээ.';
+
+    skuInput.focus();
+  } catch (error) {
+    formMessage.textContent = error.message;
+  }
+});
+
+// Хуудас нээгдэхэд барааны жагсаалтыг авна
+loadProducts();
