@@ -1,4 +1,3 @@
-
 const form = document.getElementById('product-form');
 const skuInput = document.getElementById('sku');
 const nameInput = document.getElementById('product_name');
@@ -40,6 +39,10 @@ function showErrors(errors) {
   skuError.textContent = errors.sku || '';
   nameError.textContent = errors.product_name || '';
   unitError.textContent = errors.unit || '';
+
+  skuInput.setAttribute('aria-invalid', String(Boolean(errors.sku)));
+  nameInput.setAttribute('aria-invalid', String(Boolean(errors.product_name)));
+  unitInput.setAttribute('aria-invalid', String(Boolean(errors.unit)));
 }
 
 // 3. DOM шинэчлэх функц
