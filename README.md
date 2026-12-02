@@ -41,6 +41,7 @@
 | docs/state-rules.md | L10 баримтын төлөвийн дүрэм |
 | docs/api-contract.md | L11 API гэрээ |
 | docs/architecture.md | L11 архитектур |
+| docs/l12-testing.md | L12 test ба MySQL integration шалгалтын заавар, үр дүн |
 
 ## SQL
 
@@ -58,6 +59,6 @@ L11 API нь `src/` дотор Node.js backend хэлбэрээр хэрэгжс
 2. Node.js 20+ болон MySQL 8+ шаардлагатай. Repository-ийн үндсэн хавтсанд `npm install` ажиллуулна.
 3. Өгөгдлийн сангийн тохиргоог `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` орчны хувьсагчаар өгнө. Анхдагч утгууд: `127.0.0.1:3306`, `root`, хоосон нууц үг, `warehouse_db`.
 4. `npm start` командаар API-г `http://localhost:3000` дээр асаана. `PORT` орчны хувьсагчаар портыг өөрчилж болно.
-5. `npm test` командаар route/API шалгалтыг ажиллуулна. Тестүүд нь тусгаарласан fake repository ашигладаг; MySQL migration-ийг шалгахын тулд MySQL орчинд тусад нь ажиллуулна.
+5. `npm test` командаар route/API шалгалтыг ажиллуулна. Бодит MySQL шалгалтын шаардлага, тусгай test database бэлтгэх зааврыг [docs/l12-testing.md](docs/l12-testing.md)-ээс үзнэ.
 
 API нь бүтээгдэхүүн жагсаах/үүсгэх, агуулахын үлдэгдэл харах, DRAFT баримт үүсгэх, баримтыг гүйлгээнд бүртгэх 5 endpoint-тэй. Баримт батлах үед өөрчлөлтүүд transaction-д хийгдэнэ; OUT баримтын ижил бараанд зэрэг баталгаа хийхээс өмнө бүтээгдэхүүний мөрийг тогтмол дарааллаар түгжинэ.

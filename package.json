@@ -5,7 +5,8 @@
   "description": "Layered L11 API for the warehouse management training project",
   "scripts": {
     "start": "node src/index.js",
-    "test": "node --test"
+    "test": "node --test",
+    "test:mysql": "node --test src/mysql.integration.test.js"
   },
   "engines": {
     "node": ">=20"
