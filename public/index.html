@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Агуулахын систем | Бараа</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Агуулахын систем</h1>
+      <p>Барааны бүртгэл</p>
+    </header>
+
+    <section aria-labelledby="form-title">
+      <h2 id="form-title">Шинэ бараа нэмэх</h2>
+
+      <form id="product-form" novalidate>
+        <div class="form-group">
+          <label for="sku">Барааны код (SKU)</label>
+          <input
+            type="text"
+            id="sku"
+            name="sku"
+            required
+            aria-describedby="sku-error"
+          >
+          <p id="sku-error" class="field-error"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="product_name">Барааны нэр</label>
+          <input
+            type="text"
+            id="product_name"
+            name="product_name"
+            required
+            aria-describedby="product-name-error"
+          >
+          <p id="product-name-error" class="field-error"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="unit">Хэмжих нэгж</label>
+          <input
+            type="text"
+            id="unit"
+            name="unit"
+            required
+            aria-describedby="unit-error"
+          >
+          <p id="unit-error" class="field-error"></p>
+        </div>
+
+        <button type="submit">Бараа нэмэх</button>
+        <p id="form-message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section aria-labelledby="list-title">
+      <h2 id="list-title">Барааны жагсаалт</h2>
+
+      <p id="empty-state">Одоогоор бүртгэлтэй бараа алга.</p>
+
+      <div class="table-wrapper">
+        <table id="products-table">
+          <thead>
+            <tr>
+              <th scope="col">№</th>
+              <th scope="col">SKU</th>
+              <th scope="col">Барааны нэр</th>
+              <th scope="col">Нэгж</th>
+            </tr>
+          </thead>
+          <tbody id="products-list"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
