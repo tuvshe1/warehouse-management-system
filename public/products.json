@@ -1,0 +1,22 @@
+{
+  "data": [
+    {
+      "product_id": 1,
+      "sku": "A01",
+      "product_name": "Цаас",
+      "unit": "боодол"
+    },
+    {
+      "product_id": 2,
+      "sku": "A02",
+      "product_name": "Үзэг",
+      "unit": "ширхэг"
+    },
+    {
+      "product_id": 3,
+      "sku": "A03",
+      "product_name": "Дэвтэр",
+      "unit": "ширхэг"
+    }
+  ]
+}
