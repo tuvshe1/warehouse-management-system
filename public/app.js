@@ -70,23 +70,29 @@ function renderProducts() {
   });
 }
 
-// 4. API-аас барааны жагсаалт авах
+// 4. JSON файлаас барааны жагсаалт авах
 async function loadProducts() {
   formMessage.textContent = 'Барааны мэдээлэл ачаалж байна...';
 
   try {
-    const response = await fetch('/api/products');
-    const result = await response.json();
+    const response = await fetch('/products.json');
 
     if (!response.ok) {
-      throw new Error(result.error?.message || 'Мэдээлэл авахад алдаа гарлаа.');
+      throw new Error(`HTTP алдаа: ${response.status}`);
+    }
+
+    const result = await response.json();
+
+    if (!Array.isArray(result.data)) {
+      throw new Error('JSON өгөгдлийн бүтэц буруу байна.');
     }
 
     products = result.data;
     renderProducts();
-    formMessage.textContent = '';
+
+    formMessage.textContent = 'Барааны мэдээлэл амжилттай ачааллаа.';
   } catch (error) {
-    formMessage.textContent = error.message;
+    formMessage.textContent = `Алдаа: ${error.message}`;
   }
 }
 

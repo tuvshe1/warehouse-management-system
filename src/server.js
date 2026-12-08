@@ -22,6 +22,7 @@ function createHandler(repository, logger = console) {
     '/': { file: 'index.html', type: 'text/html; charset=utf-8' },
     '/style.css': { file: 'style.css', type: 'text/css; charset=utf-8' },
     '/app.js': { file: 'app.js', type: 'text/javascript; charset=utf-8' },
+    '/products.json': { file: 'products.json', type: 'application/json; charset=utf-8' },
   };
 
   return async (request, response) => {
