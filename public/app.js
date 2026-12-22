@@ -1,4 +1,6 @@
+
 const form = document.getElementById('product-form');
+
 const skuInput = document.getElementById('sku');
 const nameInput = document.getElementById('product_name');
 const unitInput = document.getElementById('unit');
@@ -12,10 +14,9 @@ const productsList = document.getElementById('products-list');
 const emptyState = document.getElementById('empty-state');
 const productsTable = document.getElementById('products-table');
 
-// Өгөгдөл хадгалах хэсэг
 let products = [];
 
-// 1. Өгөгдөл боловсруулах функц
+// 1. Барааны мэдээллийг шалгах
 function validateProduct(product) {
   const errors = {};
 
@@ -34,7 +35,7 @@ function validateProduct(product) {
   return errors;
 }
 
-// 2. DOM дээр алдааг харуулах функц
+// 2. Алдааг DOM дээр харуулах
 function showErrors(errors) {
   skuError.textContent = errors.sku || '';
   nameError.textContent = errors.product_name || '';
@@ -45,7 +46,7 @@ function showErrors(errors) {
   unitInput.setAttribute('aria-invalid', String(Boolean(errors.unit)));
 }
 
-// 3. DOM шинэчлэх функц
+// 3. Барааны жагсаалтыг DOM дээр харуулах
 function renderProducts() {
   productsList.replaceChildren();
 
@@ -70,33 +71,45 @@ function renderProducts() {
   });
 }
 
-// 4. JSON файлаас барааны жагсаалт авах
-async function loadProducts() {
-  formMessage.textContent = 'Барааны мэдээлэл ачаалж байна...';
+// 4. API-аас барааны жагсаалт авах
+async function loadProducts(showMessage = true) {
+  if (showMessage) {
+    formMessage.textContent = 'Барааны мэдээлэл ачаалж байна...';
+  }
 
   try {
-    const response = await fetch('/products.json');
-
-    if (!response.ok) {
-      throw new Error(`HTTP алдаа: ${response.status}`);
-    }
+    const response = await fetch('/api/products');
 
     const result = await response.json();
 
+    if (!response.ok) {
+      throw new Error(
+        result.error?.message || 'Барааны жагсаалт авахад алдаа гарлаа.'
+      );
+    }
+
     if (!Array.isArray(result.data)) {
-      throw new Error('JSON өгөгдлийн бүтэц буруу байна.');
+      throw new Error('API өгөгдлийн бүтэц буруу байна.');
     }
 
     products = result.data;
     renderProducts();
 
-    formMessage.textContent = 'Барааны мэдээлэл амжилттай ачааллаа.';
+    if (showMessage) {
+      formMessage.textContent = 'Барааны мэдээлэл амжилттай ачааллаа.';
+    }
+
+    return products;
   } catch (error) {
-    formMessage.textContent = `Алдаа: ${error.message}`;
+    if (showMessage) {
+      formMessage.textContent = `Алдаа: ${error.message}`;
+    }
+
+    throw error;
   }
 }
 
-// 5. Шинэ бараа бүртгэх
+// 5. API-аар шинэ бараа бүртгэх
 async function createProduct(product) {
   const response = await fetch('/api/products', {
     method: 'POST',
@@ -109,13 +122,15 @@ async function createProduct(product) {
   const result = await response.json();
 
   if (!response.ok) {
-    throw new Error(result.error?.message || 'Бараа бүртгэхэд алдаа гарлаа.');
+    throw new Error(
+      result.error?.message || 'Бараа бүртгэхэд алдаа гарлаа.'
+    );
   }
 
   return result.data;
 }
 
-// 6. Form submit event
+// 6. Form илгээх үйлдэл
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
 
@@ -145,20 +160,22 @@ form.addEventListener('submit', async (event) => {
   try {
     formMessage.textContent = 'Бараа бүртгэж байна...';
 
-    const newProduct = await createProduct(product);
+    await createProduct(product);
 
-    products.push(newProduct);
-    renderProducts();
+    // Бүртгэсний дараа жагсаалтыг API-аас дахин авна
+    await loadProducts(false);
 
     form.reset();
     showErrors({});
-    formMessage.textContent = 'Бараа амжилттай бүртгэгдлээ.';
 
+    formMessage.textContent = 'Бараа амжилттай бүртгэгдлээ.';
     skuInput.focus();
   } catch (error) {
-    formMessage.textContent = error.message;
+    formMessage.textContent = `Алдаа: ${error.message}`;
   }
 });
 
-// Хуудас нээгдэхэд барааны жагсаалтыг авна
-loadProducts();
+// 7. Хуудас нээгдэхэд API-аас жагсаалт авах
+loadProducts().catch(() => {
+  // Алдааны мэдээллийг loadProducts() өөрөө харуулна.
+});

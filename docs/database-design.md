@@ -159,4 +159,49 @@ Migration нь warehouses хүснэгт нэмэх, хуучин warehouse_docu
 - docs/api-contract.md — 5 endpoint-ийн method, path, request, response, HTTP status, error code.
 - docs/architecture.md — Browser/UI → Route/Controller → Service → Repository → MySQL урсгал.
 
-Эдгээр нь API гэрээ ба архитектурын загвар; ажиллаж буй backend endpoint гэж ойлгож болохгүй. Backend код байхгүй тул API runtime тест хийгдээгүй.
+Эдгээр API гэрээ болон архитектурын загвар нь ажиллаж буй backend хэрэгжүүлэлттэй нийцнэ.
+
+- Backend нь Node.js ашиглан HTTP сервер ажиллуулна.
+- Route/Controller → Service → Repository → MySQL архитектурын дагуу өгөгдөл боловсруулна.
+- Бүтээгдэхүүний жагсаалтыг GET /api/products endpoint-оор авна.
+- Бүтээгдэхүүн нэмэх үйлдлийг POST /api/products endpoint-оор гүйцэтгэнэ.
+- API болон MySQL integration тестүүдээр өгөгдлийн ажиллагаа, validation болон алдааны боловсруулалтыг шалгана.
+
+Тайлбар: GitHub Actions-ийн үндсэн CI болон MySQL integration тестийн хамрах хүрээг тусад нь үнэлнэ.
+
+## 9. L09 үлдэгдлийн query (агуулах + бараа)
+
+Үлдэгдэл хадгалагдахгүй, `stock_movements`-ээс (агуулах, бараа) хосоор бодогдоно. Шалгасан: 2026-12-10, MySQL Server 9.6.0.
+
+```sql
+SELECT warehouses.warehouse_id,
+       products.product_id,
+       COALESCE(
+         SUM(CASE WHEN stock_movements.movement_type = 'IN'
+                  THEN stock_movements.quantity
+                  ELSE -stock_movements.quantity END),
+         0) AS balance
+FROM products
+CROSS JOIN warehouses
+LEFT JOIN stock_movements
+  ON stock_movements.warehouse_id = warehouses.warehouse_id
+ AND stock_movements.product_id = products.product_id
+GROUP BY warehouses.warehouse_id, products.product_id;
+```
+
+Туршилтын өгөгдөл: TEST-IN-001 (орлого 10), TEST-OUT-001 (зарлага 4), агуулах 1, бараа 1.
+
+| warehouse_id | product_id | balance |
+|---|---|---|
+| 1 | 1 | 6.00 |
+| 1 | 2 | 0.00 |
+| 1 | 3 | 0.00 |
+| 1 | 4 | 0.00 |
+| 1 | 5 | 0.00 |
+
+Төлөв: PASS. Хөдөлгөөнгүй хосууд NULL биш 0.00 гарсан.
+
+### Тайлбар
+- CASE WHEN: Хөдөлгөөний төрлийг шалгаж, IN бол тоо хэмжээг нэмнэ, OUT бол тоо хэмжээг хасна.
+- COALESCE: SUM-ийн үр дүн NULL байвал 0 утга буцаана. Ингэснээр хөдөлгөөнгүй барааны үлдэгдэл 0.00 гэж харагдана.
+- GROUP BY: Үр дүнг агуулах болон барааны хослолоор бүлэглэж, тухайн хослолын нийт үлдэгдлийг тооцно.
