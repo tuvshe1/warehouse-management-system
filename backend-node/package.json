@@ -1,0 +1,14 @@
+{
+  "name": "warehouse-backend-node-l17",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "L17 Node.js runtime and ES modules practice",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node main.js",
+    "test": "node --test"
+  }
+}
