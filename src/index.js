@@ -1,4 +1,6 @@
 
+require('dotenv').config();
+
 const mysql = require('mysql2/promise');
 const { createMysqlRepository } = require('./mysql-repository');
 const { createServer } = require('./server');
@@ -12,7 +14,7 @@ const pool = mysql.createPool({
   charset: 'UTF8MB4_UNICODE_CI',
   allowPublicKeyRetrieval: true,
   waitForConnections: true,
-  connectionLimit: 10,
+  connectionLimit: Number(process.env.DB_CONNECTION_LIMIT || 10),
   decimalNumbers: false,
 });
 
