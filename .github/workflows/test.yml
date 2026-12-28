@@ -5,6 +5,7 @@ on:
     branches: [main]
   push:
     branches: [main, "codex/**", "fix/**"]
+
 jobs:
   test:
     name: Unit and API tests
@@ -70,6 +71,10 @@ jobs:
       - name: Apply L09-L10 migration to test database
         run: |
           sed 's/warehouse_db/warehouse_db_test/g' docs/examples/l09-l10-warehouse-migration.sql | mysql -h 127.0.0.1 -P 3306 -u root -proot
+
+      - name: Apply L20 product soft-delete migration
+        run: |
+          mysql -h 127.0.0.1 -P 3306 -u root -proot warehouse_db_test < database/migrations/002_product_soft_delete.sql
 
       - name: Run MySQL integration tests
         run: npm run test:mysql
